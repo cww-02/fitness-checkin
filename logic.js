@@ -20,7 +20,7 @@ var LOGIC = (function () {
   function diffDays(a, b) { return Math.round((parseDate(b).getTime() - parseDate(a).getTime()) / 86400000); }
   function monthDay(s) { var p = String(s).split('-'); return (+p[1]) + '月' + (+p[2]) + '日'; }
   function weekStart(s) { return addDays(s, 1 - (+weekdayKey(s))); }
-  function isDateStr(s) { s = String(s); return /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && fmtDate(parseDate(s)) === s; }
+  function isDateStr(s) { s = String(s); return /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(s) && fmtDate(parseDate(s)) === s; }
 
   /* ---------- 预置动作库：[名称, 部位, 器械, 组数, 次数, 重量, 单位] ---------- */
   var PRESETS = [
