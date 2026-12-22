@@ -24,7 +24,7 @@
 
 ## 部署（GitHub Pages）
 
-仓库里只需要 `index.html` 和 `README.md`；`tests/` 是本地自检用的，不用上传。
+仓库根目录就是站点内容：`index.html`、`app.css`、`logic.js`、`ui.js`（另有 `README.md` 和 `.nojekyll`）。
 
 1. 打开仓库页面 → **Settings** → 左侧 **Pages**
 2. **Build and deployment → Source** 选 **Deploy from a branch**
@@ -32,7 +32,20 @@
 4. 等一两分钟，页面顶部会出现网址：`https://cww-02.github.io/fitness-checkin/`
 5. 手机打开这个网址即可。仓库是公开的，但你的训练数据不会上传，只存在手机本地。
 
-改了 `index.html` 后重新提交，网页一两分钟内自动更新。手机上记得刷新（iOS Safari 可能要下拉刷新）。
+改完代码后网页一两分钟内自动更新。手机上记得刷新（iOS Safari 可能要下拉刷新）。
+
+## 改代码后怎么更新网页
+
+本地的 `index.html` 是单文件版（样式和脚本都内联，方便直接双击预览）；仓库里的四个文件是它的拆分部署版，两者内容一致。
+
+```
+node tests/logic.test.js      # 先跑逻辑测试
+node tests/check-project.js   # 再跑静态检查
+node tools/build-deploy.js    # 由 index.html 重新生成 deploy/ 四个文件
+node tools/verify-remote.js   # 核对仓库里的文件与本地 deploy/ 是否逐字节一致
+```
+
+把 `deploy/` 里的 `index.html`、`app.css`、`logic.js`、`ui.js` 提交到仓库根目录即可。`tests/`、`tools/`、`_shots/` 都是本地自检用的，不用上传。
 
 ## 本地预览
 
@@ -40,10 +53,10 @@
 
 ## 以后想包成微信小程序
 
-`index.html` 里 `LOGIC-BEGIN` 和 `LOGIC-END` 之间的代码是数据层和统计，不依赖网页，可以整体搬走：
+`logic.js`（即 `index.html` 里 `LOGIC-BEGIN` 和 `LOGIC-END` 之间的代码）是数据层和统计，不依赖网页，可以整体搬走：
 
 - 存储适配器已经留好 `WxAdapter`（`wx.getStorageSync` / `wx.setStorageSync`），接上即可；以后要云同步，只需再换成一个云数据库适配器。
-- 界面部分（`UI-BEGIN` 之后）是按「渲染函数返回 HTML 字符串」写的，包小程序时需要改写成 WXML/WXSS，页面结构和交互逻辑可以直接照搬。
+- 界面部分（`ui.js`）是按「渲染函数返回 HTML 字符串」写的，包小程序时需要改写成 WXML/WXSS，页面结构和交互逻辑可以直接照搬。
 - 现有数据可以通过「导出备份」得到 JSON，再导入小程序。
 
 ## 数据与备份
@@ -55,21 +68,17 @@
 
 ## 目录
 
-下面是本地工程目录；上传到仓库的只有 `index.html` 和 `README.md`。
-
 ```
-index.html            应用本体（单文件，样式和脚本都在里面）
-tests/logic.test.js   数据层与统计的单元测试（Node 运行）
-tests/check-project.js 工程静态检查（Node 运行）
-tests/make-fixtures.js 生成截图核对用的夹具，不是交付物
-tests/eval/           早期用于驱动点击的脚本，当前自检环境不支持，仅留存
-```
-
-## 自检
-
-```
-node tests/logic.test.js     # 16 项逻辑测试
-node tests/check-project.js  # 语法、按钮与处理分支、图标、逻辑层方法是否对得上
+index.html              应用本体（单文件，样式和脚本内联）
+deploy/                 部署版拆分产物：index.html / app.css / logic.js / ui.js（仓库根目录放的就是这四个）
+tools/build-deploy.js   由 index.html 生成 deploy/ 四个文件
+tools/verify-remote.js  下载仓库文件与本地 deploy/ 逐字节比对
+tests/logic.test.js     数据层与统计的单元测试（Node 运行）
+tests/check-project.js  工程静态检查（Node 运行）
+tests/make-fixtures.js  生成截图核对用的夹具，不是交付物
+tests/fixtures/         夹具页面
+tests/eval/             早期用于驱动点击的脚本，当前自检环境不支持，仅留存
+_shots/                 自检截图
 ```
 
 ## 已知限制
@@ -77,4 +86,4 @@ node tests/check-project.js  # 语法、按钮与处理分支、图标、逻辑�
 - 没有云同步，换设备靠导出 / 导入。
 - 休息结束的提示音和震动依赖页面在前台；切到后台时可能延迟或不出声。
 - iPhone 的 Safari 不支持震动，只有提示音。
-- 统计里的「本周打卡」按自然周（周一为第一天）计算。
+- 统计里的「本周打卡」按自然周（周一为第一天）计算，分母是本周已经过完的天数，不是计划训练日数。
